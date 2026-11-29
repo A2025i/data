@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GDA Digital Transformation & Governance Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script></head>
+<body><div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+<header>
+ <button class="ib" data-act="menu" aria-label="Toggle navigation"><i data-lucide="menu"></i></button>
+ <div class="logo">GDA</div>
+ <div class="ttl"><b>GORAKHPUR DEVELOPMENT AUTHORITY</b><small>Digital Transformation & Governance Terminal</small></div>
+ <div class="meta"><span id="clock" class="mono"></span><span><i class="dot"></i>System online</span><span>Saved: <span id="saved" class="mono">—</span></span><span id="editflag" class="flag" hidden>EDIT MODE ACTIVE</span></div>
+ <div class="tools">
+  <button class="ib" data-act="theme" title="Toggle theme" aria-label="Toggle theme"><i data-lucide="sun-moon"></i></button>
+  <button class="btn" data-act="edit"><i data-lucide="pencil"></i>Edit Dashboard</button>
+  <button class="btn cu" data-act="save"><i data-lucide="save"></i>Save Changes</button>
+  <button class="btn" data-act="cancel" id="cancelBtn" hidden><i data-lucide="x"></i>Cancel</button>
+  <button class="btn" data-act="pres"><i data-lucide="presentation"></i>Presentation</button>
+  <button class="btn" data-act="xls"><i data-lucide="file-spreadsheet"></i>Excel</button>
+  <button class="btn" data-act="pdf"><i data-lucide="file-text"></i>PDF</button>
+ </div>
+</header>
+<div class="shell"><nav id="nav"></nav><main id="main"></main></div>
+<script src="script.js"></script></body></html>
