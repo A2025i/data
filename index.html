@@ -7,6 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script></head>
 <body><div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lt"><form id="lf" class="card"><div class="logo">GDA</div><h2 id="lt">Secure Access</h2><div class="sub">Authorised officials only</div><input class="fld w" id="pw" type="password" placeholder="Enter password" autocomplete="current-password" aria-label="Password"><div id="lerr" class="bad mt" role="alert"></div><button class="btn cu" type="submit"><i data-lucide="lock-open"></i>Unlock</button></form></div>
 <header>
  <button class="ib" data-act="menu" aria-label="Toggle navigation"><i data-lucide="menu"></i></button>
  <div class="logo">GDA</div>
@@ -17,6 +18,7 @@
   <button class="btn" data-act="edit"><i data-lucide="pencil"></i>Edit Dashboard</button>
   <button class="btn cu" data-act="save"><i data-lucide="save"></i>Save Changes</button>
   <button class="btn" data-act="cancel" id="cancelBtn" hidden><i data-lucide="x"></i>Cancel</button>
+  <button class="btn" data-act="lock"><i data-lucide="lock"></i>Lock</button>
   <button class="btn" data-act="pres"><i data-lucide="presentation"></i>Presentation</button>
   <button class="btn" data-act="xls"><i data-lucide="file-spreadsheet"></i>Excel</button>
   <button class="btn" data-act="pdf"><i data-lucide="file-text"></i>PDF</button>

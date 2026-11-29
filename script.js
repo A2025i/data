@@ -75,6 +75,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
  if(a==='del'&&confirm('Delete this entry?')){D[x].splice(+y,1);render()}
  if(a==='reset'&&confirm('Reset ALL data to the original supplied figures? This cannot be undone.')){D=DEF();persist();S.edit=false;render()}
  if(a==='pres'){document.body.classList.toggle('pres');document.body.classList.contains('pres')?document.documentElement.requestFullscreen?.().catch(()=>{}):document.fullscreenElement&&document.exitFullscreen();render()}
+ if(a==='lock'){sessionStorage.removeItem('gda_auth');gate()}
  if(a==='xls')xls();if(a==='pdf')pdf()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pres'))document.body.classList.remove('pres')});
 // ---- exports
@@ -99,3 +100,9 @@ render();
 
 // 3D tilt + light sheen on glass cards
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.addEventListener('mousemove',e=>{const c=e.target.closest('.kpi,.card:has(.ring)');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--ry',((x-.5)*10).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-y)*10).toFixed(2)+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});document.addEventListener('mouseout',e=>{const c=e.target.closest('.kpi,.card:has(.ring)');if(c){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}})}
+
+// access gate (front-end only; deters casual access, not a substitute for server-side security)
+const AUTH=2087564196,H=s=>{let h=5381;for(const c of s)h=((h*33)^c.charCodeAt(0))>>>0;return h};
+function gate(){const ok=sessionStorage.getItem('gda_auth')==='1';document.body.classList.toggle('locked',!ok);if(!ok)setTimeout(()=>$('#pw').focus(),50)}
+$('#lf').addEventListener('submit',e=>{e.preventDefault();const p=$('#pw');if(H(p.value)===AUTH){sessionStorage.setItem('gda_auth','1');p.value='';$('#lerr').textContent='';gate();render()}else{$('#lerr').textContent='Incorrect password. Try again.';p.value='';const f=$('#lf');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');p.focus()}});
+gate();
