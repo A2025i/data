@@ -66,7 +66,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
  if(b.dataset.sort){const[k,c]=b.dataset.sort.split(':');S.sort=S.sort&&S.sort.k===k&&S.sort.c===c?{k,c,d:-S.sort.d}:{k,c,d:1};return render()}
  const[a,x,y]=b.dataset.act.split(':');
  if(a==='nav'){S.v=x;document.body.classList.remove('mo');return render()}
- if(a==='menu'){document.body.classList.toggle(innerWidth<900?'mo':'nc')}
+ if(a==='menu'){document.body.classList.toggle(innerWidth<=1024?'mo':'nc')}
  if(a==='theme'){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem(KEY+'_theme',t);render()}
  if(a==='edit'){S.edit=true;render()}
  if(a==='save'){persist();S.edit=false;render()}
@@ -106,3 +106,6 @@ const AUTH=2087564196,H=s=>{let h=5381;for(const c of s)h=((h*33)^c.charCodeAt(0
 function gate(){const ok=sessionStorage.getItem('gda_auth')==='1';document.body.classList.toggle('locked',!ok);if(!ok)setTimeout(()=>$('#pw').focus(),50)}
 $('#lf').addEventListener('submit',e=>{e.preventDefault();const p=$('#pw');if(H(p.value)===AUTH){sessionStorage.setItem('gda_auth','1');p.value='';$('#lerr').textContent='';gate();render()}else{$('#lerr').textContent='Incorrect password. Try again.';p.value='';const f=$('#lf');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');p.focus()}});
 gate();
+
+document.addEventListener('click',e=>{if(document.body.classList.contains('mo')&&!e.target.closest('nav,[data-act=menu]'))document.body.classList.remove('mo')});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{Object.values(charts).forEach(c=>c.resize());if(innerWidth>1024)document.body.classList.remove('mo')},120)});
