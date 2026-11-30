@@ -7,9 +7,9 @@ p1:mk([['Greenwood Residential Scheme',2024,479,235,244,0,0,224,0,'29/07/2026','
 p2:mk([['Pradhan Mantri Awas Yojana',2018,1500,10,1490,30,30,350,1140,'30/11/2026','In Process'],['Lake View Apartment',2017,192,0,192,0,0,0,192,'—','Process'],['Lohia Enclave',2016,384,55,329,0,0,0,329,'—','Process'],['Vasundhara Phase 3',2016,49,1,48,0,0,0,49,'—','Process'],['Lohiya Enclave First Phase',2015,492,8,484,0,0,0,484,'—','Process'],['Vasundhara Phase 1 (MIG 2 BHK)',2015,241,1,240,0,0,0,240,'—','Process'],['Vasundhara Phase 1 (MIG 3 BHK)',2015,241,1,240,0,0,0,240,'—','Process']]),
 vac:[{name:'Raptinagar Sports City',n:113},{name:'Greenwood Residential Scheme',n:246},{name:'Khorabar Township',n:50},{name:'Kushmi Enclave',n:240}],
 act:[{name:'Kushmi Enclave',act:'Allotment Letter Issuance',date:'01 December 2026',dept:'Property Section',status:'Upcoming'}],
-civil:{total:86,mon:56},con:{total:27,done:24},fin:{pay:null,rtgs:null,rec:null,set:null}});
+works:[{id:'317',name:'चिलुआताल नवनिर्मित प्लेट फार्म पर सुरक्षा के दृष्टिगत सी0सी0टी0वी0 कैमरा की आपूर्ति एवं स्थापना का कार्य।',amt:null,mon:false},{id:'316',name:'बाबा गम्भीरनाथ प्रेक्षागृह मे स्थापित AC PLANT & SPLIT AC के वार्षिक अनुरक्षण (AMC) एवं संचालन का कार्य।',amt:null,mon:false},{id:'315',name:'योगीराज बाबा गम्भीरनाथ प्रेक्षागृह में यू0पी0एस0 बैटरी प्रतिस्थापन का कार्य।',amt:null,mon:false}],civil:{total:86,mon:56},con:{total:27,done:24},fin:{pay:null,rtgs:null,rec:null,set:null}});
 let D=load(),S={v:'ov',edit:false,q:'',f:'All',sort:null,tab:'p1'},charts={};
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.p1)&&Array.isArray(d.p2)&&Array.isArray(d.vac)&&Array.isArray(d.act)&&d.civil&&d.con&&d.fin)return d}catch(e){}return DEF()}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.p1)&&Array.isArray(d.p2)&&Array.isArray(d.vac)&&Array.isArray(d.act)&&d.civil&&d.con&&d.fin){d.works=Array.isArray(d.works)?d.works:DEF().works;return d}}catch(e){}return DEF()}
 const stamp=()=>localStorage.getItem(KEY+'_t')||'—';
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem(KEY+'_t',new Date().toLocaleString('en-IN'))}catch(e){alert('Could not save: browser storage unavailable.')}}
 // ---- calculations (single source of truth)
@@ -42,6 +42,20 @@ con(){const c=D.con;return head('Contractor Registration','Application processin
 rep(){return head('Reports & Analytics','Charts refresh with every data change')+`<div class="grid gc">${['c_phase','c_va','c_pms','c_civ','c_con','c_vd'].map(i=>`<div class="card"><canvas id="${i}"></canvas></div>`).join('')}</div>`+`<div class="card" style="margin-top:14px"><div class="lb">Upcoming activities ${S.edit?'<button class="btn sm cu" data-act="add:act">+ Add activity</button>':''}</div>${D.act.map((x,i)=>`<div class="tl">${['name','act','date','dept','status'].map(k=>fld(`act.${i}.${k}`,x[k],'text','w')).join(' ')}${S.edit?`<button class="btn sm" data-act="del:act:${i}">✕</button>`:''}</div>`).join('')}</div>`},
 set(){return head('Settings','Data and appearance')+`<div class="card"><p class="mt">Data is stored in this browser (LocalStorage). Last saved: <b class="mono">${stamp()}</b></p><button class="btn" data-act="theme">Toggle theme</button> <button class="btn" data-act="reset">Reset to default data</button></div>`}};
 V.p1=V.p2=V.prop;
+const numLike=s=>/^[₹\s]*[\d,]+(\.\d+)?\s*(\/-)?$/.test(s);
+function parseWorks(t){const out=[];let bad=0;t.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l||/work\s*name/i.test(l)||/^s\.?\s*no\b/i.test(l))return;let id,name,amt=null;
+ if(l.includes('\t')){const c=l.split('\t').map(x=>x.trim()).filter(Boolean);if(c.length>=3&&numLike(c.at(-1)))amt=parseFloat(c.pop().replace(/[₹,\s]|\/-/g,''));
+  if(c.length>=3&&/^\d+$/.test(c[0])&&/\d/.test(c[1])&&c[1].length<=8)c.shift();
+  id=(c[0]||'').replace(/work\s*id\s*[:\-]?/i,'').trim();name=c.slice(1).join(' ').trim()}
+ else{const m=/^(?:work\s*id\s*)?(\d+)\s*[:\-–.]\s*(.+)$/i.exec(l);if(m){id=m[1];name=m[2].trim()}}
+ if(id&&name)out.push({id,name,amt:isFinite(amt)?amt:null,mon:false});else bad++});return{out,bad}}
+V.cwr=()=>{const W=D.works,n=W.length,mn=W.filter(w=>w.mon).length,amt=W.reduce((s,w)=>s+N(w.amt),0),q=(S.wq||'').toLowerCase(),rows=W.map((w,i)=>({w,i})).filter(({w})=>(w.id+' '+w.name).toLowerCase().includes(q));
+ return head('Civil Work Register','Add, paste and track individual work orders')+`<div class="grid g4">${kpi('clipboard-list','Total Works',fm(n),'Entries in register')}${kpi('eye','Monitored',fm(mn),pc(mn,n).toFixed(1)+'% of register')}${kpi('hourglass','Remaining',fm(n-mn),'Not yet monitored')}${kpi('indian-rupee','Total Amount','₹ '+amt.toLocaleString('en-IN'),'Sum of entered amounts')}</div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><div class="lb">Add a work</div><div class="tabs" style="margin-top:12px"><input class="fld" id="wid" placeholder="Work ID" style="width:110px;text-align:left" aria-label="Work ID"><input class="fld w" id="wnm" placeholder="Work name (Hindi or English)" style="flex:1;min-width:200px" aria-label="Work name"><input class="fld" id="wamt" placeholder="Amount ₹" style="width:130px" aria-label="Amount"><button class="btn cu" data-act="addwork">+ Add</button></div></div>
+<div class="card"><div class="lb">Paste from Excel or text</div><textarea class="fld w" id="wpaste" rows="4" aria-label="Paste works" style="margin-top:10px;text-align:left;font-family:inherit" placeholder="Sno [Tab] Work ID [Tab] Work Name [Tab] Amount&#10;or&#10;Work ID 317 : work name in Hindi or English"></textarea><div class="tabs" style="margin:10px 0 0"><button class="btn cu" data-act="import">Import pasted rows</button></div></div></div>
+<div class="mt" role="status" style="margin:12px 4px;min-height:16px">${esc(S.wmsg||'')}</div>
+<div class="card"><div class="tabs"><input class="fld w" id="wq" style="max-width:260px" placeholder="Search Work ID or name" value="${esc(S.wq||'')}" aria-label="Search works"><button class="btn" data-act="syncwork" title="Set the Civil Work Monitoring KPIs from this register">Sync KPIs from register</button></div>
+<div class="tw"><table class="wt"><thead><tr><th>Sno</th><th>Work ID</th><th>Work Name</th><th>Amount (₹)</th><th>Monitored</th><th></th></tr></thead><tbody>${rows.map(({w,i},k)=>`<tr><td>${k+1}</td><td>${fld(`works.${i}.id`,w.id)}</td><td class="nm">${fld(`works.${i}.name`,w.name,'text','w')}</td><td>${S.edit?`<input class="fld" data-p="works.${i}.amt" type="number" value="${w.amt??''}" aria-label="Amount">`:w.amt==null?'—':N(w.amt).toLocaleString('en-IN',{maximumFractionDigits:2})}</td><td><input type="checkbox" data-p="works.${i}.mon" ${w.mon?'checked':''} aria-label="Monitored"></td><td>${S.edit?`<button class="btn sm" data-act="del:works:${i}" aria-label="Delete work">✕</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6">No works found.</td></tr>'}</tbody></table></div></div>`};
 // ---- charts
 function ch(id,type,labels,sets,o={}){const el=document.getElementById(id);if(!el)return;if(charts[id])charts[id].destroy();const cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue('--tx2');const P=['#F2A586','#8B7CFF','#6EE7D8','#6A6D96','#A7A198','#83B69A','#D9AC6D'];
  charts[id]=new Chart(el,{type,data:{labels,datasets:sets.map((s,i)=>({backgroundColor:type==='line'?P[0]:P,borderColor:cs.getPropertyValue('--bd'),...s}))},options:{responsive:true,maintainAspectRatio:true,plugins:{title:{display:!!o.t,text:o.t,color:cs.getPropertyValue('--tx')},legend:{display:type==='doughnut'||!!o.lg}},indexAxis:o.ix,scales:type==='doughnut'?{}:{x:{stacked:!!o.st},y:{stacked:!!o.st,beginAtZero:true}}}})}
@@ -54,18 +68,18 @@ function drawCharts(){const m=M(),a=all(),P=['#F2A586','#8B7CFF','#6EE7D8'];
  ch('c_vd','doughnut',D.vac.map(x=>x.name),[{data:D.vac.map(x=>N(x.n))}],{t:'Vacancy distribution'});
  ch('c_vh','bar',D.vac.map(x=>x.name),[{data:D.vac.map(x=>N(x.n))}],{t:'Scheme-wise vacancy',ix:'y'})}
 // ---- render
-const NAV=[['ov','Executive Overview','layout-dashboard'],['prop','Property Management','building-2'],['p1','Phase 1','layers'],['p2','Phase 2','layers'],['vac','Vacant Property Monitoring','door-open'],['civ','Civil Work Monitoring','hard-hat'],['acc','Accounts & Payments','landmark'],['con','Contractor Registration','user-check'],['rep','Reports & Analytics','bar-chart-3'],['set','Settings','settings']];
+const NAV=[['ov','Executive Overview','layout-dashboard'],['prop','Property Management','building-2'],['p1','Phase 1','layers'],['p2','Phase 2','layers'],['vac','Vacant Property Monitoring','door-open'],['civ','Civil Work Monitoring','hard-hat'],['cwr','Civil Work Register','clipboard-list'],['acc','Accounts & Payments','landmark'],['con','Contractor Registration','user-check'],['rep','Reports & Analytics','bar-chart-3'],['set','Settings','settings']];
 function render(){$('#nav').innerHTML=NAV.map(n=>`<button data-act="nav:${n[0]}" class="${S.v===n[0]?'on':''}"><i data-lucide="${n[2]}"></i>${n[1]}</button>`).join('');
  $('#main').innerHTML=V[S.v]();$('#editflag').hidden=!S.edit;$('#cancelBtn').hidden=!S.edit;$('[data-act=edit]').style.display=S.edit?'none':'';$('#saved').textContent=stamp();
  try{drawCharts()}catch(e){console.warn('Chart error',e)}try{lucide.createIcons()}catch(e){}}
 // ---- events
 function setPath(p,v){const a=p.split('.');let o=D;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a.at(-1)]=v}
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='f'){S.f=t.value;return render()}if(!t.dataset.p)return;let v=t.value;if(t.type==='number'){if(v===''&&t.dataset.p.startsWith('fin'))v=null;else{v=Number(v);if(!isFinite(v)||v<0){alert('Enter a non-negative number.');return render()}}}setPath(t.dataset.p,v);render()});
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='f'){S.f=t.value;return render()}if(!t.dataset.p)return;let v=t.type==='checkbox'?t.checked:t.value;if(t.type==='number'){if(v===''&&/^fin|\.amt$/.test(t.dataset.p))v=null;else{v=Number(v);if(!isFinite(v)||v<0){alert('Enter a non-negative number.');return render()}}}setPath(t.dataset.p,v);if(/^works\./.test(t.dataset.p)&&!S.edit)persist();render()});
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='q'||id==='wq'){S[id]=e.target.value;render();const q=$('#'+id);q.focus();q.setSelectionRange(q.value.length,q.value.length)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-sort]');if(!b)return;
  if(b.dataset.sort){const[k,c]=b.dataset.sort.split(':');S.sort=S.sort&&S.sort.k===k&&S.sort.c===c?{k,c,d:-S.sort.d}:{k,c,d:1};return render()}
  const[a,x,y]=b.dataset.act.split(':');
- if(a==='nav'){S.v=x;document.body.classList.remove('mo');return render()}
+ if(a==='nav'){S.v=x;S.wmsg='';document.body.classList.remove('mo');return render()}
  if(a==='menu'){document.body.classList.toggle(innerWidth<=1024?'mo':'nc')}
  if(a==='theme'){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem(KEY+'_theme',t);render()}
  if(a==='edit'){S.edit=true;render()}
@@ -75,6 +89,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
  if(a==='del'&&confirm('Delete this entry?')){D[x].splice(+y,1);render()}
  if(a==='reset'&&confirm('Reset ALL data to the original supplied figures? This cannot be undone.')){D=DEF();persist();S.edit=false;render()}
  if(a==='pres'){document.body.classList.toggle('pres');document.body.classList.contains('pres')?document.documentElement.requestFullscreen?.().catch(()=>{}):document.fullscreenElement&&document.exitFullscreen();render()}
+ if(a==='addwork'){const id=$('#wid').value.trim(),name=$('#wnm').value.trim(),am=$('#wamt').value.replace(/[₹,\s]/g,'');
+  if(!id||!name){S.wmsg='Enter both Work ID and Work Name.';return render()}
+  if(D.works.some(w=>w.id===id)){S.wmsg='Work ID '+id+' already exists.';return render()}
+  D.works.unshift({id,name,amt:am===''||!isFinite(+am)?null:+am,mon:false});persist();S.wmsg='Work '+id+' added.';return render()}
+ if(a==='import'){const{out,bad}=parseWorks($('#wpaste').value);const fresh=out.filter((w,i)=>!D.works.some(d=>d.id===w.id)&&out.findIndex(o=>o.id===w.id)===i);D.works.unshift(...fresh);if(fresh.length)persist();S.wmsg=`Imported ${fresh.length} work(s)`+(out.length-fresh.length?`, skipped ${out.length-fresh.length} duplicate ID(s)`:'')+(bad?`, ${bad} line(s) not understood`:'')+'.';return render()}
+ if(a==='syncwork'){D.civil.total=D.works.length;D.civil.mon=D.works.filter(w=>w.mon).length;persist();S.wmsg=`Civil Work Monitoring KPIs set to ${D.civil.mon} / ${D.civil.total} from the register.`;return render()}
  if(a==='lock'){sessionStorage.removeItem('gda_auth');gate()}
  if(a==='xls')xls();if(a==='pdf')pdf()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pres'))document.body.classList.remove('pres')});
@@ -84,14 +104,14 @@ function xls(){try{const wb=XLSX.utils.book_new(),H=r=>({Scheme:r.name,Year:r.ye
  A('Phase 1',D.p1.map(H));A('Phase 2',D.p2.map(H));A('Vacant',D.vac.map(x=>({Scheme:x.name,Vacant:x.n})));
  A('Civil Work',[{Total:D.civil.total,Monitored:D.civil.mon,Remaining:D.civil.total-D.civil.mon,'Completion %':+pc(D.civil.mon,D.civil.total).toFixed(2)}]);
  A('Contractors',[{Total:D.con.total,Registered:D.con.done,Pending:D.con.total-D.con.done,'Completion %':+pc(D.con.done,D.con.total).toFixed(2)}]);
- A('Accounts',Object.entries(D.fin).map(([k,v])=>({Item:k,Value:v??'Data Not Entered'})));A('Activities',D.act);
+ A('Accounts',Object.entries(D.fin).map(([k,v])=>({Item:k,Value:v??'Data Not Entered'})));A('Activities',D.act);A('Civil Works',D.works.map((w,i)=>({Sno:i+1,'Work ID':w.id,'Work Name':w.name,Amount:w.amt??'',Monitored:w.mon?'Yes':'No'})));
  XLSX.writeFile(wb,'GDA_Dashboard_Report.xlsx')}catch(e){alert('Excel export failed: '+e.message)}}
 function pdf(){try{const{jsPDF}=window.jspdf,d=new jsPDF(),m=M();let y=18;const L=(t,s=10,b=0)=>{if(y>280){d.addPage();y=18}d.setFontSize(s);d.setFont('helvetica',b?'bold':'normal');d.text(String(t),14,y);y+=s*.6+2};
  L('GORAKHPUR DEVELOPMENT AUTHORITY',15,1);L('DIGITAL TRANSFORMATION & GOVERNANCE REPORT',11,1);L('Generated: '+new Date().toLocaleString('en-IN'),9);y+=4;
  L('Executive Summary',12,1);[`Total properties: ${fm(m.tot)}`,`Allotted: ${fm(m.alt)}`,`Vacant (latest update): ${fm(m.vac)}`,`PMS file masters updated: ${fm(m.pms)}`,`Civil work monitoring: ${D.civil.mon}/${D.civil.total} (${m.cp.toFixed(2)}%)`,`Contractor registration: ${D.con.done}/${D.con.total} (${m.rp.toFixed(2)}%)`].forEach(t=>L(t));y+=4;
  [['Phase 1','p1'],['Phase 2','p2']].forEach(([n,k])=>{L(n+' Property Register',12,1);D[k].forEach(r=>L(`${r.name} (${r.year}) | T ${r.total} V ${r.vacant} A ${r.allot} PMS ${r.pms} Pend ${r.pend} | ${r.target} | ${st(r)[0]}`,8));y+=3});
  L('Vacant Property Report',12,1);D.vac.forEach(x=>L(`${x.name}: ${x.n}`));L(`Total: ${m.vac}`);y+=3;
- L('Accounts',12,1);Object.entries(D.fin).forEach(([k,v])=>L(`${k}: ${v??'Data Not Entered'}`));
+ L('Civil Work Register',12,1);L(`${D.works.length} works, ${D.works.filter(w=>w.mon).length} monitored`);D.works.forEach(w=>L(`Work ID ${w.id} | Rs. ${w.amt==null?'not entered':fm(w.amt)} | ${w.mon?'Monitored':'Not monitored'}`,8));y+=3;L('Accounts',12,1);Object.entries(D.fin).forEach(([k,v])=>L(`${k}: ${v??'Data Not Entered'}`));
  d.save('GDA_Dashboard_Report.pdf')}catch(e){alert('PDF export failed: '+e.message)}}
 // ---- init
 document.documentElement.dataset.theme=localStorage.getItem(KEY+'_theme')||'dark';
